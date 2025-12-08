@@ -11,6 +11,14 @@ interface TechTreeModalProps {
 
 export const TechTreeModal: React.FC<TechTreeModalProps> = ({ isOpen, onClose }) => {
     const { upgrades, selectedBranch, selectBranch, respecBranch, activeResearches, startResearch, level } = useGameStore();
+    const [selectedNodeId, setSelectedNodeId] = React.useState<string | null>(null);
+    const [isMobile, setIsMobile] = React.useState(window.innerWidth < 768);
+
+    React.useEffect(() => {
+        const handleResize = () => setIsMobile(window.innerWidth < 768);
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, []);
 
     if (!isOpen) return null;
 
@@ -55,15 +63,37 @@ export const TechTreeModal: React.FC<TechTreeModalProps> = ({ isOpen, onClose })
             );
         }
 
+        const isSelected = selectedNodeId === upgrade.id;
+
+        const handleClick = (e: React.MouseEvent) => {
+            e.stopPropagation();
+
+            if (!isMobile) {
+                // Desktop: Click always tries to research (Hover handles info)
+                if (!isUnlocked && !isResearching && isLevelMet) {
+                    startResearch(upgrade.id);
+                }
+                return;
+            }
+
+            // Mobile Logic
+            if (isSelected) {
+                // Second click: Try to research
+                if (!isUnlocked && !isResearching && isLevelMet) {
+                    startResearch(upgrade.id);
+                    setSelectedNodeId(null); // Deselect after starting
+                }
+            } else {
+                // First click: Select (show info)
+                setSelectedNodeId(upgrade.id);
+            }
+        };
+
         return (
             <div
                 key={upgrade.id}
                 className={`relative flex flex-col items-center group ${!isUnlocked && !isResearching ? 'opacity-80' : ''}`}
-                onDoubleClick={() => {
-                    if (!isUnlocked && !isResearching && isLevelMet) {
-                        startResearch(upgrade.id);
-                    }
-                }}
+                onClick={handleClick}
             >
                 <div className={`w-12 h-12 rounded-full border-2 flex items-center justify-center z-10 transition-all duration-300 cursor-pointer
               ${isUnlocked
@@ -72,9 +102,10 @@ export const TechTreeModal: React.FC<TechTreeModalProps> = ({ isOpen, onClose })
                             ? 'bg-yellow-500/20 border-yellow-400 text-yellow-300 animate-pulse'
                             : !isLevelMet
                                 ? 'bg-red-900/20 border-red-500/50 cursor-not-allowed grayscale'
-                                : 'bg-slate-700 border-slate-500 text-white hover:border-cyan-400 hover:scale-110'
+                                : isSelected
+                                    ? 'bg-slate-600 border-cyan-400 scale-110 shadow-[0_0_15px_rgba(34,211,238,0.3)] text-white'
+                                    : 'bg-slate-700 border-slate-500 text-white hover:border-cyan-400 hover:scale-110'
                     }`}
-                    onClick={() => !isUnlocked && !isResearching && isLevelMet && startResearch(upgrade.id)}
                 >
                     {isUnlocked ? <CheckCircle className="w-6 h-6" /> : isResearching ? <Zap className="w-5 h-5" /> : !isLevelMet ? <div className="flex flex-col items-center"><Lock className="w-3 h-3 text-red-400" /><span className="text-[8px] font-bold text-red-400">Lvl {upgrade.requiredLevel}</span></div> : <Lock className="w-5 h-5" />}
                 </div>
@@ -83,7 +114,7 @@ export const TechTreeModal: React.FC<TechTreeModalProps> = ({ isOpen, onClose })
                 </div>
 
                 {/* Tooltip */}
-                <div className="absolute top-full mt-2 hidden group-hover:block w-48 bg-slate-900 border border-white/10 p-3 rounded-lg text-xs z-50 pointer-events-none shadow-xl">
+                <div className={`absolute top-full mt-2 w-48 bg-slate-900 border border-white/10 p-3 rounded-lg text-xs z-50 shadow-xl pointer-events-none transition-opacity duration-200 ${isSelected ? 'opacity-100 visible' : 'opacity-0 invisible group-hover:opacity-100 group-hover:visible'}`}>
                     <div className="font-bold text-cyan-300 mb-1">{upgrade.name}</div>
                     <div className="text-slate-400 mb-2">{upgrade.description}</div>
                     <div className="text-green-400 border-t border-white/10 pt-1">{upgrade.effectDescription}</div>
@@ -93,7 +124,9 @@ export const TechTreeModal: React.FC<TechTreeModalProps> = ({ isOpen, onClose })
                             <span>{upgrade.cost.toLocaleString()}</span>
                         </div>
                     )}
-                    <div className="text-[9px] text-slate-500 mt-1 italic text-center">Double click to research</div>
+                    <div className="text-[9px] text-slate-500 mt-1 italic text-center">
+                        {isSelected ? 'Click again to research' : 'Click to select'}
+                    </div>
                 </div>
             </div>
         );
@@ -101,7 +134,7 @@ export const TechTreeModal: React.FC<TechTreeModalProps> = ({ isOpen, onClose })
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-md p-4 animate-fade-in">
-            <div className="bg-slate-900/90 border border-cyan-500/30 w-full max-w-5xl h-[85vh] rounded-3xl shadow-2xl relative overflow-hidden flex flex-col">
+            <div className="bg-slate-900/90 border border-cyan-500/30 w-[95vw] max-w-5xl h-[90vh] rounded-3xl shadow-2xl relative overflow-hidden flex flex-col">
 
                 {/* Header */}
                 <div className="p-6 border-b border-white/10 flex justify-between items-center bg-black/20 z-20 relative">
@@ -120,7 +153,10 @@ export const TechTreeModal: React.FC<TechTreeModalProps> = ({ isOpen, onClose })
                 </div>
 
                 {/* Content */}
-                <div className="flex-1 overflow-y-auto p-8 relative custom-scrollbar">
+                <div
+                    className="flex-1 overflow-y-auto p-8 relative custom-scrollbar"
+                    onClick={() => setSelectedNodeId(null)} // Deselect on background click
+                >
                     {/* Background Grid */}
                     <div className="absolute inset-0 bg-[linear-gradient(rgba(34,211,238,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(34,211,238,0.03)_1px,transparent_1px)] bg-size-[40px_40px] pointer-events-none" />
 
@@ -131,7 +167,7 @@ export const TechTreeModal: React.FC<TechTreeModalProps> = ({ isOpen, onClose })
                             <h3 className={`font-bold uppercase tracking-widest text-sm border-b pb-1 transition-all duration-500 ${isCoreComplete ? 'text-cyan-300 border-cyan-400 shadow-[0_10px_20px_-10px_rgba(34,211,238,0.5)]' : 'text-cyan-400 border-cyan-500/30'}`}>
                                 Core Systems
                             </h3>
-                            <div className="flex gap-8 relative">
+                            <div className="flex gap-4 md:gap-8 relative flex-wrap justify-center">
                                 {coreUpgrades.map((u, idx) => renderNode(u, idx, coreUpgrades, false))}
                             </div>
                         </div>
@@ -144,7 +180,7 @@ export const TechTreeModal: React.FC<TechTreeModalProps> = ({ isOpen, onClose })
                         </div>
 
                         {/* BRANCHES */}
-                        <div className="grid grid-cols-3 gap-8 w-full">
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full">
 
                             {/* Cybernetic Branch */}
                             <div className={`flex flex-col items-center gap-6 p-6 rounded-2xl border transition-all duration-500 ${selectedBranch === 'cybernetic' ? 'bg-pink-900/10 border-pink-500/50 shadow-[0_0_30px_rgba(236,72,153,0.1)]' : 'bg-transparent border-transparent opacity-60 hover:opacity-100'}`}>

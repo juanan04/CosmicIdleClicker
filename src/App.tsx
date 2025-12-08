@@ -2,7 +2,7 @@ import { useMemo, useState, useEffect, useCallback } from 'react';
 import { useGameStore } from './store/gameStore';
 import { useGameLoop } from './hooks/useGameLoop';
 import { UPGRADES, DM_UPGRADES } from './data/upgrades';
-import { Satellite, Radio, Rocket, Moon, Factory, Sun, Zap, Atom, Orbit, CheckCircle, AlertTriangle, Skull, ShoppingCart, X, Book } from 'lucide-react';
+import { Satellite, Radio, Rocket, Moon, Factory, Sun, Zap, Atom, Orbit, CheckCircle, AlertTriangle, Skull, ShoppingCart, X, Book, Coffee } from 'lucide-react';
 import { MinigameContainer } from './components/Minigames';
 import { TechTreeModal } from './components/TechTreeModal';
 import { HelpModal } from './components/HelpModal';
@@ -55,7 +55,7 @@ const Modal = ({ isOpen, onClose, title, children }: { isOpen: boolean, onClose:
   if (!isOpen) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-      <div className="bg-gray-900 border border-white/10 rounded-2xl w-full max-w-lg shadow-2xl relative overflow-hidden">
+      <div className="bg-gray-900 border border-white/10 rounded-2xl w-[95%] max-w-lg shadow-2xl relative overflow-hidden flex flex-col max-h-[90vh]">
         <div className="p-6 border-b border-white/10 flex justify-between items-center bg-white/5">
           <h2 className="text-xl font-bold text-white uppercase tracking-widest">{title}</h2>
           <button onClick={onClose} className="text-gray-400 hover:text-white transition-colors cursor-pointer">
@@ -174,7 +174,7 @@ function App() {
   }, [completeEventMinigame]);
 
   return (
-    <div className="h-screen flex flex-col p-4 md:p-8 relative overflow-hidden font-sans text-white selection:bg-cyan-500 selection:text-black">
+    <div className="h-dvh flex flex-col p-2 md:p-8 relative overflow-hidden font-sans text-white selection:bg-cyan-500 selection:text-black">
       <div id="stars-container" className="stars"></div>
 
       {/* Notifications */}
@@ -321,19 +321,19 @@ function App() {
 
       {/* Header (Minimal) */}
       <header className="flex justify-between items-center mb-8 z-10">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 md:gap-4">
           <div className="flex items-center gap-2">
-            <Atom className="text-cyan-400 w-8 h-8 animate-spin-slow" />
-            <h1 className="text-2xl font-bold tracking-widest uppercase neon-text hidden md:block">Cosmic Idle</h1>
+            <Atom className="text-cyan-400 w-6 h-6 md:w-8 md:h-8 animate-spin-slow" />
+            <h1 className="text-xl md:text-2xl font-bold tracking-widest uppercase neon-text hidden sm:block">Cosmic Idle</h1>
           </div>
 
           {/* Level / XP */}
-          <div className="flex flex-col gap-1 w-32 md:w-48">
-            <div className="flex justify-between text-xs font-bold text-cyan-300">
+          <div className="flex flex-col gap-1 w-24 md:w-48">
+            <div className="flex justify-between text-[10px] md:text-xs font-bold text-cyan-300">
               <span>Lvl {level}</span>
               <span>{Math.floor((xp / xpToNextLevel) * 100)}%</span>
             </div>
-            <div className="w-full h-2 bg-black/50 rounded-full overflow-hidden border border-cyan-500/30">
+            <div className="w-full h-1.5 md:h-2 bg-black/50 rounded-full overflow-hidden border border-cyan-500/30">
               <div className="h-full bg-cyan-500 transition-all duration-500" style={{ width: `${(xp / xpToNextLevel) * 100}%` }} />
             </div>
           </div>
@@ -344,10 +344,10 @@ function App() {
           {activeEvent && !activeEvent.bonusActive && (
             <button
               onClick={() => setShowMinigame(true)}
-              className="bg-red-500/20 border-2 border-red-400 text-red-100 px-8 py-3 rounded-full shadow-[0_0_40px_rgba(248,113,113,0.6)] hover:scale-105 transition-transform flex items-center gap-3 animate-bounce-slow cursor-pointer"
+              className="bg-red-500/20 border-2 border-red-400 text-red-100 p-3 md:px-8 md:py-3 rounded-full shadow-[0_0_40px_rgba(248,113,113,0.6)] hover:scale-105 transition-transform flex items-center gap-2 md:gap-3 animate-bounce-slow cursor-pointer"
             >
-              <AlertTriangle className="w-8 h-8 animate-pulse" />
-              <div className="flex flex-col items-start">
+              <AlertTriangle className="w-6 h-6 md:w-8 md:h-8 animate-pulse" />
+              <div className="hidden md:flex flex-col items-start">
                 <span className="text-sm font-bold uppercase tracking-widest">ANOMALY DETECTED!</span>
                 <span className="text-[10px] text-red-300">Click to investigate</span>
               </div>
@@ -356,7 +356,7 @@ function App() {
         </div>
 
         {/* Dark Matter Controls */}
-        <div className="flex items-center gap-3 justify-end w-1/4">
+        <div className="flex items-center gap-2 md:gap-3 justify-end w-auto md:w-1/4">
           {/* DM Market Button */}
           {(resources.darkMatter > 0 || Object.keys(darkMatterUpgrades).length > 0) && (
             <button
@@ -364,17 +364,17 @@ function App() {
               className="p-2 rounded-full bg-purple-900/20 border border-purple-500/30 text-purple-400 hover:bg-purple-900/40 hover:text-purple-300 transition-colors cursor-pointer"
               title="Dark Matter Market"
             >
-              <ShoppingCart className="w-5 h-5" />
+              <ShoppingCart className="w-4 h-4 md:w-5 md:h-5" />
             </button>
           )}
 
-          <div className="flex items-center gap-3 bg-black/40 px-4 py-2 rounded-full border border-purple-500/30">
-            <Orbit className="text-purple-400 w-5 h-5" />
-            <span className="font-mono font-bold text-purple-200">{resources.darkMatter.toLocaleString()}</span>
+          <div className="flex items-center gap-2 md:gap-3 bg-black/40 px-3 py-1 md:px-4 md:py-2 rounded-full border border-purple-500/30">
+            <Orbit className="text-purple-400 w-4 h-4 md:w-5 md:h-5" />
+            <span className="font-mono font-bold text-sm md:text-base text-purple-200">{resources.darkMatter.toLocaleString()}</span>
             {earnedDarkMatter > 0 ? (
               <button
                 onClick={() => setShowPrestigeModal(true)}
-                className="ml-2 text-xs bg-purple-600/20 hover:bg-purple-600/50 text-purple-300 px-2 py-1 rounded transition-colors cursor-pointer"
+                className="ml-1 md:ml-2 text-[10px] md:text-xs bg-purple-600/20 hover:bg-purple-600/50 text-purple-300 px-2 py-1 rounded transition-colors cursor-pointer"
               >
                 Prestige
               </button>
@@ -405,11 +405,11 @@ function App() {
             <div className="absolute inset-0 bg-cyan-500/20 rounded-full blur-[60px] group-hover:bg-cyan-500/30 transition-all duration-500" />
             <button
               onClick={handleClick}
-              className="w-64 h-64 md:w-80 md:h-80 rounded-full bg-linear-to-b from-slate-900 to-black border-4 border-cyan-500/30 shadow-[0_0_50px_rgba(0,240,255,0.2)] hover:shadow-[0_0_80px_rgba(0,240,255,0.4)] hover:scale-105 active:scale-95 transition-all duration-150 flex items-center justify-center relative z-10 group-hover:border-cyan-400/60 cursor-pointer"
+              className="w-56 h-56 md:w-80 md:h-80 rounded-full bg-linear-to-b from-slate-900 to-black border-4 border-cyan-500/30 shadow-[0_0_50px_rgba(0,240,255,0.2)] hover:shadow-[0_0_80px_rgba(0,240,255,0.4)] hover:scale-105 active:scale-95 transition-all duration-150 flex items-center justify-center relative z-10 group-hover:border-cyan-400/60 cursor-pointer"
             >
               <div className="absolute inset-2 rounded-full border border-white/5" />
               <div className="absolute inset-0 rounded-full animate-pulse-slow bg-cyan-500/5" />
-              <Atom className="w-32 h-32 text-cyan-400 drop-shadow-[0_0_15px_rgba(0,240,255,0.8)]" />
+              <Atom className="w-24 h-24 md:w-32 md:h-32 text-cyan-400 drop-shadow-[0_0_15px_rgba(0,240,255,0.8)]" />
             </button>
           </div>
 
@@ -681,7 +681,7 @@ function App() {
         </section>
 
       </main>
-      <div className="fixed bottom-4 left-4 z-50">
+      <div className="fixed bottom-4 left-4 z-50 flex gap-4">
         <button
           onClick={() => setShowHelp(true)}
           className="p-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-full shadow-lg shadow-indigo-900/50 transition-all hover:scale-110 cursor-pointer"
@@ -689,6 +689,15 @@ function App() {
         >
           <Book className="w-6 h-6" />
         </button>
+        <a
+          href="https://ko-fi.com/juanan04"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="p-3 bg-[#29abe0] hover:bg-[#29abe0]/80 text-white rounded-full shadow-lg shadow-cyan-900/50 transition-all hover:scale-110 cursor-pointer flex items-center justify-center"
+          title="Buy me a Coffee"
+        >
+          <Coffee className="w-6 h-6" />
+        </a>
       </div>
       <TechTreeModal isOpen={showTechTree} onClose={() => setShowTechTree(false)} />
       <HelpModal isOpen={showHelp} onClose={() => setShowHelp(false)} />

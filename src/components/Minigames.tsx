@@ -31,7 +31,8 @@ const StarCalibration = ({ level, onComplete }: MinigameProps) => {
                     y: Math.random() * (height - safeTop - 60) + safeTop, // Avoid top area
                 });
             }
-            setStars(newStars);
+            // Use setTimeout to avoid synchronous state update warning
+            setTimeout(() => setStars(newStars), 0);
         }
     }, [starCount]);
 
@@ -166,7 +167,7 @@ const SequenceMemory = ({ level, onComplete }: MinigameProps) => {
                 {[0, 1, 2, 3].map(i => (
                     <button
                         key={i}
-                        className={`w-24 h-24 rounded-xl transition-all ${activeIdx === i ? 'brightness-150 scale-105 shadow-[0_0_30px_white]' : 'opacity-50 hover:opacity-75'
+                        className={`w-16 h-16 md:w-24 md:h-24 rounded-xl transition-all ${activeIdx === i ? 'brightness-150 scale-105 shadow-[0_0_30px_white]' : 'opacity-50 hover:opacity-75'
                             } ${colors[i]}`}
                         onClick={() => handleBtnClick(i)}
                     />
@@ -196,27 +197,29 @@ const FrequencyTuning = ({ level, onComplete }: MinigameProps) => {
         // Randomize target
         const width = Math.max(10, 30 - level * 2);
         const start = Math.random() * (100 - width);
-        setTarget({ start, width });
+        // Use setTimeout to avoid synchronous state update warning
+        setTimeout(() => setTarget({ start, width }), 0);
     }, [successes, level]);
 
     useEffect(() => {
         if (paused) return;
 
         const animate = () => {
-            let { position: pos, direction: dir } = physicsRef.current;
+            const { position: pos, direction: dir } = physicsRef.current;
 
             let next = pos + dir * speed;
+            let nextDir = dir;
 
             // Bounce logic
             if (next >= 100) {
                 next = 100;
-                dir = -1;
+                nextDir = -1;
             } else if (next <= 0) {
                 next = 0;
-                dir = 1;
+                nextDir = 1;
             }
 
-            physicsRef.current = { position: next, direction: dir };
+            physicsRef.current = { position: next, direction: nextDir };
             setPosition(next);
 
             reqRef.current = requestAnimationFrame(animate);
@@ -275,18 +278,16 @@ const FrequencyTuning = ({ level, onComplete }: MinigameProps) => {
 
 // --- Main Component ---
 export const MinigameContainer = ({ level, onComplete }: MinigameProps) => {
-    const [gameType, setGameType] = useState<'star' | 'sequence' | 'frequency' | null>(null);
-
-    useEffect(() => {
+    const [gameType] = useState<'star' | 'sequence' | 'frequency' | null>(() => {
         const types: ('star' | 'sequence' | 'frequency')[] = ['star', 'sequence', 'frequency'];
-        setGameType(types[Math.floor(Math.random() * types.length)]);
-    }, []);
+        return types[Math.floor(Math.random() * types.length)];
+    });
 
     if (!gameType) return null;
 
     return (
-        <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/90 backdrop-blur-md">
-            <div className="w-full max-w-2xl aspect-video bg-slate-900 border-2 border-white/10 rounded-3xl relative overflow-hidden shadow-2xl">
+        <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/90 backdrop-blur-md p-4">
+            <div className="w-full max-w-2xl aspect-square md:aspect-video bg-slate-900 border-2 border-white/10 rounded-3xl relative overflow-hidden shadow-2xl">
                 {gameType === 'star' && <StarCalibration level={level} onComplete={onComplete} />}
                 {gameType === 'sequence' && <SequenceMemory level={level} onComplete={onComplete} />}
                 {gameType === 'frequency' && <FrequencyTuning level={level} onComplete={onComplete} />}
