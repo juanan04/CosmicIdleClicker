@@ -20,7 +20,7 @@ const StarCalibration = ({ level, onComplete }: MinigameProps) => {
         if (containerRef.current) {
             const width = containerRef.current.clientWidth;
             const height = containerRef.current.clientHeight;
-            const newStars = [];
+            const newStars: { id: number, x: number, y: number }[] = [];
             // Header takes up top space, so we restrict Y to start from 25% down
             const safeTop = height * 0.25;
 
