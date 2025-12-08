@@ -6,8 +6,8 @@ A feature-rich, sci-fi incremental clicker game built with React and TypeScript.
 
 ## 🎮 Live Demo
 
-Try the game here: **[Cosmic Idle Clicker – Play Now](https://cosmic-idle-clicker.vercel.app/){:target="_blank"}**  
-*(Opens in a new tab)*
+Try the game here: **[Cosmic Idle Clicker – Play Now](https://cosmic-idle-clicker.vercel.app/)**  
+*(Opened in a new tab)*
 
 ## 🚀 Features
 
